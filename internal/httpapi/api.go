@@ -6,9 +6,11 @@ import (
 	"log/slog"
 	"net/http"
 	"net/url"
+	"path/filepath"
 	"strconv"
 
 	"languagerelay/internal/archive"
+	"languagerelay/internal/crosscheck"
 	"languagerelay/internal/evidence"
 	"languagerelay/internal/ingest"
 	"languagerelay/internal/model"
@@ -18,11 +20,18 @@ import (
 const maxBody = 2 << 20
 
 type API struct {
-	store *archive.Store
+	store  *archive.Store
+	checks *crosscheck.Store
 }
 
 func New(store *archive.Store) http.Handler {
-	api := API{store: store}
+	checks, err := crosscheck.Open(filepath.Join(store.Dir(), "cross-checks"))
+	if err != nil {
+		// archive.Open already created the data directory, so a sibling
+		// directory failure means the filesystem is unusable.
+		panic(err)
+	}
+	api := API{store: store, checks: checks}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusOK, map[string]string{"status": "ok"})
@@ -32,6 +41,11 @@ func New(store *archive.Store) http.Handler {
 	mux.HandleFunc("GET /shows/{id}", api.source)
 	mux.HandleFunc("GET /shows/{id}/replay", api.review)
 	mux.HandleFunc("GET /shows/{id}/evidence", api.export)
+	mux.HandleFunc("POST /cross-checks", api.createCrossCheck)
+	mux.HandleFunc("GET /cross-checks", api.listCrossChecks)
+	mux.HandleFunc("GET /cross-checks/{id}", api.getCrossCheck)
+	mux.HandleFunc("POST /cross-checks/{id}/verify", api.verifyCrossCheck)
+	mux.HandleFunc("GET /cross-checks/{id}/evidence.csv", api.crossCheckCSV)
 	return mux
 }
 

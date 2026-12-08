@@ -58,7 +58,8 @@
       <nav id="views" aria-label="工作台视图">
         <button type="button" data-panel="review-panel" aria-current="true">回放与证据</button>
         <button type="button" data-panel="timeline-panel">译台时间轴</button>
-        <button type="button" data-panel="compare-panel">时点对照</button>
+        <button type="button" data-panel="compare-panel">同场时点对照</button>
+        <button type="button" data-panel="cross-panel">双档对照</button>
         <button type="button" data-panel="journal-panel">现场复核</button>
       </nav>
       <section id="review-panel" class="module" aria-label="回放与证据">
@@ -119,6 +120,48 @@
           </form>
           <p id="compare-status" role="status"></p>
           <div id="compare-table"></div>
+        </div>
+      </section>
+      <section id="cross-panel" class="module" aria-label="双记录员档对照" hidden>
+        <div class="inside">
+          <h2>两位记录员 · 同一经过时间核对</h2>
+          <p>两份档的起表时点与段号都不同。各选一段，按从该段开讲算起的同一毫秒数截断：只有当时确实已经译出到达的交接进入材料；一侧还没有目标语时，按现存中继如实记录。材料冻结保存，仍可从两方的实际时点分别复算，后来补到的结果不覆盖这次对照。</p>
+          <form id="cross-form">
+            <div class="cross-side-form">
+              <fieldset>
+                <legend>记录员甲档 A</legend>
+                <label>场次档案
+                  <select id="cross-show-a" required></select>
+                </label>
+                <label>所选原讲段
+                  <select id="cross-seg-a" required></select>
+                </label>
+              </fieldset>
+              <fieldset>
+                <legend>记录员乙档 B</legend>
+                <label>场次档案
+                  <select id="cross-show-b" required></select>
+                </label>
+                <label>所选原讲段
+                  <select id="cross-seg-b" required></select>
+                </label>
+              </fieldset>
+            </div>
+            <div class="filters">
+              <label>共同经过时间（从开讲起，毫秒）
+                <input id="cross-elapsed" type="number" min="0" max="86400000" step="1" value="800" required>
+              </label>
+              <label>材料标题（可选）
+                <input id="cross-title" type="text" maxlength="200" placeholder="如：开场段德语核对">
+              </label>
+              <button type="submit">生成并冻结对照</button>
+            </div>
+          </form>
+          <p id="cross-status" class="message" role="status" aria-live="polite"></p>
+          <div id="cross-result"></div>
+          <hr>
+          <h2>已冻结的双档对照材料</h2>
+          <div id="cross-list"></div>
         </div>
       </section>
       <section id="journal-panel" class="module" aria-label="复核事项" hidden>

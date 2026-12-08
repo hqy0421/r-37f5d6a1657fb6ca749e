@@ -10,6 +10,7 @@ LanguageRelay 是多语现场口译的交接核对服务。给一场论坛导入
 ```sh
 go test ./...
 sh scripts/demo.sh
+sh scripts/crosscheck-demo.sh
 go run ./cmd/languagerelay -addr 127.0.0.1:8090 -data ./var/shows
 ```
 
@@ -32,6 +33,15 @@ curl -fsS 'http://127.0.0.1:8090/shows/harbor-forum/evidence?segment=intro' -o i
 
 原始证据 CSV 仍按原讲段和时点下载。当前列表 CSV 和打印简报采用列表中状态、目标语和关键词筛选。简报还带同范围内的复核事项。
 
+## 双记录员档对照
+
+两位记录员常独立记录同一场，两档的起表时点和段号都不同；直接并排各档最后的记录，无法判断“同一经过时刻谁当时已经交付”。双档对照在两份档中各选一段，按**从各自所选段开讲算起的同一个经过时间** `elapsed_ms` 截断：每档截止为该档自己时钟上的 `segment.at_ms + elapsed_ms`，不比较两套原始钟面。
+
+- 只有 `voiced_ms <= 截止`（恰在截止完成也算）的交接进入“当时已到”名册；已接听但译出晚于截止的 hop 单列为“现存中继（已接听未译出）”。一侧在截止前没有目标语输出时，沿用回放裁决记为 `missing`，并如实保留已到上游与在途中继，不补造交付。
+- 对照材料冻结写入数据目录的 `cross-checks/cc-<24hex>.json`（原子写、只新建不更新、上限 500 件、重启可读）。每件材料内嵌两方的开讲时点/共同经过/截止三元组、两份档案重编码字节的 SHA-256、冻结的完整回放报告与段内偏移名册；`verify` 用保存的请求对现存档案重建并做深度漂移比较，CSV 同样带齐两方时点与指纹，可从两方实际时点分别复算。之后用更晚经过时间生成的新材料不会覆盖旧件。
+- 仓内提供一对合成记录员档 `fixtures/recorder-a.json`（`harbor-rec-a`，所选段 `a-open` 开讲于本档 1000 ms）与 `fixtures/recorder-b.json`（`harbor-rec-b`，所选段 `b-seg-01` 开讲于本档 5200 ms，起表差 4200 ms、段号体系不同）。在 `elapsed_ms=800` 时，甲档德语链 `a-pivot-en → a-de-main` 恰在截止 1800 ms 完成（段内 +800；同需求的 `a-de-early` 因早于上游就绪带 `heard_before_ready` 故障保留），乙档德语在截止 6000 ms 仍为 `missing`，而 `b-en-pivot` 已到、`b-de-live` 已接听（段内 +550）但译出于 +950；两方法语均在段内 +700 交付。推到 950 ms 时乙档德语才由 `b-de-live` 完成，T=800 旧件回读仍为 `missing`。
+- 可复现演示（构建、起服、导入两档、生成 T=800/T=950、CSV、复算与不覆盖断言）：`sh scripts/crosscheck-demo.sh`（端口可用 `LANGUAGERELAY_CROSS_PORT` 覆盖，默认 18091）。浏览器操作台有“双档对照”页签，可选择两档场次与段、设定共同经过时间、生成并冻结、回读、下载 CSV 和一键复算。一次真实跑法留存的材料与中文复盘见 `review-materials/双档对照复盘.md`。
+
 ## HTTP 接口
 
 | 请求 | 结果 |
@@ -42,6 +52,11 @@ curl -fsS 'http://127.0.0.1:8090/shows/harbor-forum/evidence?segment=intro' -o i
 | GET /shows/{id} | 读回场次 |
 | GET /shows/{id}/replay | JSON，包含每条需求的获选链与全部候选裁决 |
 | GET /shows/{id}/evidence | CSV，每需求一行，含获选链的两跳字段和候选裁决 |
+| POST /cross-checks | 提交 `{title?, elapsed_ms, a:{show_id,segment_id}, b:{show_id,segment_id}}`，按共同经过时间构建并冻结一件双档对照，201 返回材料与 `Location` |
+| GET /cross-checks | 列出全部冻结对照摘要（ID、标题、经过时间、两方档/段、目标语） |
+| GET /cross-checks/{id} | 回读冻结材料全文（不重新计算、不被后续对照覆盖） |
+| POST /cross-checks/{id}/verify | 用保存的请求对现存两方档案重建材料，返回 `{id,ok,drift,material}` |
+| GET /cross-checks/{id}/evidence.csv | 双档证据 CSV，每侧每条需求一行，含两方开讲/经过/截止、指纹、链、故障、到达与挂起中继 |
 
 回放和证据都接受可选的 `segment` 和 `at_ms`。时点截断包含恰好在该时点完成的输出，省略时观察到本场最后一个记录到的原讲起点或译出台时点。后两类读请求和场次回读均带有 `X-Snapshot-SHA256`，对应盘上应用重新编码后的场次 JSON 原字节。CSV 含相同指纹和实际观察时点。场次回读 JSON 的最后一个换行是 HTTP 编码器追加的。
 

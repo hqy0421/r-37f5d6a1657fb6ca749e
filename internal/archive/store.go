@@ -36,6 +36,11 @@ func Open(dir string) (*Store, error) {
 	return &Store{dir: dir}, nil
 }
 
+// Dir returns the managed data directory.
+func (s *Store) Dir() string {
+	return s.dir
+}
+
 func (s *Store) Create(show model.Show) (Snapshot, error) {
 	raw, err := json.Marshal(show)
 	if err != nil {

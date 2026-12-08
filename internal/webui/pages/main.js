@@ -2,6 +2,7 @@ import {briefingLink, desk, reviewCSVLink, showList, sourceLink, timeline} from 
 import {byID, checkedInteger, element, options, useButton} from "./data/elements.js";
 import {timeLabel} from "./data/reading.js";
 import {connectCompare} from "./panels/compare.js";
+import {connectCrossCheck} from "./panels/crosscheck.js";
 import {connectImport} from "./panels/importer.js";
 import {connectJournal} from "./panels/journal.js";
 import {fillFilters, paintOrigins, paintResults, paintTotals} from "./panels/review.js";
@@ -17,6 +18,7 @@ const scopeForm = byID("scope");
 const viewportForm = byID("viewport");
 const journal = connectJournal(context, visitNote, status);
 const resetCompare = connectCompare(context);
+const crossPanel = connectCrossCheck();
 const selection = byID("shows");
 
 function filterValues() {
@@ -39,6 +41,7 @@ function setPanel(name) {
   }
   if (name === "timeline-panel") refreshTimeline().catch(error => status(error.message));
   if (name === "journal-panel") journal.reload().catch(error => status(error.message));
+  if (name === "cross-panel") crossPanel.open().catch(error => status(error.message));
 }
 
 function updateResults() {

@@ -79,6 +79,26 @@ export function inspectFile(raw) {
   });
 }
 
+export function crossChecks() {
+  return request("/cross-checks");
+}
+
+export function createCrossCheck(payload) {
+  return request("/cross-checks", json("POST", payload));
+}
+
+export function getCrossCheck(id) {
+  return request("/cross-checks/" + encodeURIComponent(id));
+}
+
+export function verifyCrossCheck(id) {
+  return request("/cross-checks/" + encodeURIComponent(id) + "/verify", json("POST", {}));
+}
+
+export function crossCheckCSVLink(id) {
+  return "/cross-checks/" + encodeURIComponent(id) + "/evidence.csv";
+}
+
 export function publishFile(raw) {
   return request("/shows", {
     method: "POST",

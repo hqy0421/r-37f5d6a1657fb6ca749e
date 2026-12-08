@@ -1,0 +1,27 @@
+{
+  "id": "harbor-rec-a",
+  "segments": [
+    {"id": "a-open", "speaker": "facilitator", "language": "es", "at_ms": 1000},
+    {"id": "a-q", "speaker": "visitor", "language": "fr", "at_ms": 6000},
+    {"id": "a-close", "speaker": "facilitator", "language": "es", "at_ms": 11000}
+  ],
+  "demands": [
+    {"id": "a-open-de", "segment_id": "a-open", "target": "de", "budget_ms": 1000},
+    {"id": "a-open-fr", "segment_id": "a-open", "target": "fr", "budget_ms": 1200},
+    {"id": "a-q-es", "segment_id": "a-q", "target": "es", "budget_ms": 900},
+    {"id": "a-close-de", "segment_id": "a-close", "target": "de", "budget_ms": 1500}
+  ],
+  "windows": [
+    {"id": "a-w-es-en", "booth": "mesa", "from": "es", "to": "en", "start_ms": 0, "end_ms": 20000},
+    {"id": "a-w-en-de", "booth": "bruecke", "from": "en", "to": "de", "start_ms": 1000, "end_ms": 20000},
+    {"id": "a-w-es-fr", "booth": "salon", "from": "es", "to": "fr", "start_ms": 0, "end_ms": 20000}
+  ],
+  "handoffs": [
+    {"id": "a-pivot-en", "segment_id": "a-open", "booth": "mesa", "from": "es", "to": "en", "heard_ms": 1100, "voiced_ms": 1400},
+    {"id": "a-de-early", "segment_id": "a-open", "parent_id": "a-pivot-en", "booth": "bruecke", "from": "en", "to": "de", "heard_ms": 1250, "voiced_ms": 1600},
+    {"id": "a-de-main", "segment_id": "a-open", "parent_id": "a-pivot-en", "booth": "bruecke", "from": "en", "to": "de", "heard_ms": 1500, "voiced_ms": 1800},
+    {"id": "a-fr-direct", "segment_id": "a-open", "booth": "salon", "from": "es", "to": "fr", "heard_ms": 1020, "voiced_ms": 1700},
+    {"id": "a-q-inverse", "segment_id": "a-q", "booth": "salon", "from": "fr", "to": "es", "heard_ms": 6100, "voiced_ms": 6500},
+    {"id": "a-close-orphan", "segment_id": "a-close", "parent_id": "a-close-pivot-missing", "booth": "bruecke", "from": "en", "to": "de", "heard_ms": 11200, "voiced_ms": 11500}
+  ]
+}

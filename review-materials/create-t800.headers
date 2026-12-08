@@ -1,0 +1,8 @@
+HTTP/1.1 201 Created
+Cache-Control: no-store
+Content-Type: application/json; charset=utf-8
+Location: /cross-checks/cc-da3d407fd3c00fa5269fd8cf
+X-Content-Type-Options: nosniff
+Date: Tue, 08 Dec 2026 08:55:04 GMT
+Transfer-Encoding: chunked
+

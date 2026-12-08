@@ -189,3 +189,58 @@ dd { margin: 0; overflow-wrap: anywhere; }
   #totals { grid-template-columns: 1fr 1fr; }
 }
 
+.cross-side-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: .7rem;
+  margin-bottom: .73rem;
+}
+.cross-side-form fieldset {
+  border: 1px solid var(--line);
+  border-radius: .4rem;
+  padding: .6rem .8rem .7rem;
+  margin: 0;
+  display: grid;
+  gap: .45rem;
+}
+.cross-side-form legend { font-weight: 680; padding: 0 .3rem; }
+.cross-side-form label {
+  display: grid;
+  gap: .2rem;
+  font-size: .88rem;
+  color: var(--muted);
+}
+.cross-banner {
+  background: #f8fafb;
+  border: 1px solid var(--line);
+  border-left: 4px solid #1a6679;
+  border-radius: .4rem;
+  padding: .7rem .85rem;
+  margin: .6rem 0;
+}
+.cross-banner p { margin: 0 0 .5rem; }
+.cross-table { margin: .4rem 0 .8rem; }
+.cross-cell p { margin: .2rem 0; font-size: .85rem; }
+.cross-sides {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(21rem, 1fr));
+  gap: .8rem;
+  align-items: start;
+}
+.cross-side { margin: 0; }
+.cross-demand { border-top: 1px solid var(--line); padding: .45rem 0; }
+.cross-demand p { margin: .25rem 0; font-size: .88rem; }
+.cross-roster-wrap { margin-top: .5rem; }
+.cross-roster { list-style: none; padding: 0; margin: .4rem 0; display: grid; gap: .35rem; }
+.cross-roster li {
+  background: #edf3f6;
+  border-left: 3px solid #4f7c90;
+  padding: .4rem .55rem;
+  border-radius: .25rem;
+  font-size: .86rem;
+  overflow-wrap: anywhere;
+}
+.cross-roster li p { margin: .2rem 0 0; }
+.cross-entry .pair { margin-top: .45rem; gap: .6rem; align-items: center; }
+.cross-entry a { font-size: .9rem; }
+

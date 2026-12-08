@@ -1,0 +1,6 @@
+{
+  "title": "两位记录员同场开场段·共同经过950ms（乙档德语补齐后的后续对照，不覆盖T800）",
+  "elapsed_ms": 950,
+  "a": {"show_id": "harbor-rec-a", "segment_id": "a-open"},
+  "b": {"show_id": "harbor-rec-b", "segment_id": "b-seg-01"}
+}
